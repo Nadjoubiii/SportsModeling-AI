@@ -46,7 +46,7 @@ SportsAI Pro is an AI-powered sports analytics and predictive modeling platform 
 4. **Setup environment variables** (optional for AI features)
    ```bash
    cp .env.example .env
-   # Edit .env and add your OpenAI API key
+   # Edit .env and add your DeepSeek API key
    ```
 
 ## 🚀 Running the App
@@ -104,14 +104,14 @@ Follow platform-specific containerization guides for Docker deployment.
 
 ## 🔑 API Configuration
 
-### OpenAI API (Optional)
+### DeepSeek API (Optional)
 
 To enable advanced AI analysis:
 
-1. Get API key from [OpenAI](https://api.openai.com/)
+1. Get API key from [DeepSeek](https://platform.deepseek.com/)
 2. Add to `.env` file:
    ```
-   OPENAI_API_KEY=your_key_here
+   DEEPSEEK_API_KEY=your_key_here
    ```
 
 ### Sports Data APIs
@@ -148,7 +148,7 @@ SportsModeling-AI/
 
 ### AI Assistant Tab
 - Natural language questions about sports
-- OpenAI GPT integration for analysis
+- DeepSeek integration for analysis
 - Demo mode without API key
 
 ### Player Statistics

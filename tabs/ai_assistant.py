@@ -1,5 +1,6 @@
 import streamlit as st
 import os
+import requests
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -24,9 +25,9 @@ def render(sport):
     
     with col2:
         api_key_input = st.text_input(
-            "OpenAI API Key (Optional)",
+            "DeepSeek API Key (Optional)",
             type="password",
-            help="Leave blank to use demo mode"
+            help="Leave blank to use demo mode. You can also set DEEPSEEK_API_KEY in .env"
         )
     
     # Chat interface
@@ -78,26 +79,35 @@ def render(sport):
 
 def generate_sports_response(query, sport, api_key=None):
     """Generate sports analysis response"""
-    
-    if api_key:
+
+    deepseek_key = (api_key or os.getenv("DEEPSEEK_API_KEY", "")).strip()
+
+    if deepseek_key:
         try:
-            import openai
-            openai.api_key = api_key
-            
-            response = openai.ChatCompletion.create(
-                model="gpt-3.5-turbo",
-                messages=[
-                    {
-                        "role": "system",
-                        "content": f"You are an expert {sport} analyst with deep knowledge of player statistics, team dynamics, historical trends, and predictive modeling. Provide detailed, data-driven insights."
-                    },
-                    {"role": "user", "content": query}
-                ],
-                temperature=0.7,
-                max_tokens=500
+            response = requests.post(
+                "https://api.deepseek.com/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {deepseek_key}",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": "deepseek-chat",
+                    "messages": [
+                        {
+                            "role": "system",
+                            "content": f"You are an expert {sport} analyst with deep knowledge of player statistics, team dynamics, historical trends, and predictive modeling. Provide detailed, data-driven insights.",
+                        },
+                        {"role": "user", "content": query},
+                    ],
+                    "temperature": 0.7,
+                    "max_tokens": 500,
+                },
+                timeout=30,
             )
-            
-            return response.choices[0].message.content
+            response.raise_for_status()
+
+            data = response.json()
+            return data["choices"][0]["message"]["content"]
         except Exception as e:
             return f"Error: {str(e)}\n\nNote: Standard demo response available below.\n\n---\n\n{get_demo_response(query, sport)}"
     else:
@@ -125,8 +135,8 @@ def get_demo_response(query, sport):
     return (
         f"I'm analyzing your question about {sport}. Here's what I found:\n\n"
         f"**Query Analysis:** Your question appears to be asking about {query[:50]}...\n\n"
-        f"**Recommendation:** To get detailed AI analysis, please provide your OpenAI API key in the settings panel. "
-        f"SportsAI Pro integrates with advanced language models for comprehensive sports insights.\n\n"
+        f"**Recommendation:** To get detailed AI analysis, please provide your DeepSeek API key in the settings panel "
+        f"or set DEEPSEEK_API_KEY in your environment. SportsAI Pro integrates with advanced language models for comprehensive sports insights.\n\n"
         f"**Demo Features Available:**\n"
         f"- View historical statistics\n"
         f"- Build custom models\n"
